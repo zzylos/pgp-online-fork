@@ -44,10 +44,14 @@ body {
     }
 }
 
-.cip-genpw-icon.cip-icon-key-small {
-    background-image: url(../fonts/key_16x16.png);
+.file-loader {
+    margin-top: 6px;
 }
 
-.cip-genpw-icon.cip-icon-key-big {
-    background-image: url(../fonts/key_24x24.png);
+#operation-buttons {
+    margin-bottom: 20px;
+}
+
+.fingerprint {
+    word-spacing: 4px;
 }
