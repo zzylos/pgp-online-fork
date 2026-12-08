@@ -2,7 +2,7 @@
 
 PGP Suite - A simple and easy-to-use client-side PGP tool.
 
-**URL:** https://heiswayi.github.io/pgp/
+**URL:** https://zzylos.github.io/pgp-online-fork/
 
 Everything runs in the browser. To use it offline, download the repository and open `index.html`.
 
