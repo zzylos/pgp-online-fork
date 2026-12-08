@@ -1,47 +1,36 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
-    <!-- Set charset to UTF-8 -->
     <meta charset="utf-8">
 
-    <div class="title">
-        <title>PGP Suite</title>
-    </div>
+    <!--
+        Content Security Policy: only this site's own files may run, and scripts may not connect to
+        any server (connect-src 'none'), so keys and messages can't be sent anywhere.
+        'wasm-unsafe-eval' lets OpenPGP.js use its built-in WebAssembly code for Argon2-protected keys.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <meta name="referrer" content="no-referrer">
+
+    <title>PGP Suite</title>
 
     <meta name="description" content="A simple and easy to use client-side PGP system.">
     <meta name="author" content="Heiswayi Nrird">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="stylesheet" type="text/css" href="assets/css/bootstrap.css" media="screen">
     <link rel="stylesheet" type="text/css" href="assets/css/custom.css" media="screen">
 
-    <script type="text/javascript" src="assets/js/jquery-3.3.1.min.js"></script>
-    <script type="text/javascript" src="assets/js/bootstrap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/openpgp/5.10.2/openpgp.min.js" integrity="sha512-8M/LbM1aE6Ie/5P9SQKb/fgM/My8HgQJdM4HTw72b/EWtVexfJjM+8i+PaA1/o5/q1w4sI/27Xl6p1/9/3/8w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script type="text/javascript" src="assets/js/FileSaver.js"></script>
-    <script type="text/javascript" src="assets/js/pgpkeygen.js"></script>
-
-    <script type="text/javascript" src="assets/js/script.js"></script>
+    <!-- All libraries are stored in this repository, so the page works offline and loads nothing from other sites. -->
+    <script src="assets/js/jquery-3.8.0.min.js"></script>
+    <script src="assets/js/bootstrap.min.js"></script>
+    <script src="assets/js/openpgp.min.js"></script>
+    <script src="assets/js/util.js"></script>
+    <script src="assets/js/pgpkeygen.js"></script>
+    <script src="assets/js/script.js"></script>
 </head>
 
 <body>
-    <div id="filename_temp" style="display:none;" title="This is temp div for saving here a file name if file was been loaded by input.">pgp-message</div>
-    <!--status notification-->
-    <div class="hidden">
-        <div class="alert alert-success fade in" id="vrSuccess">
-            <button aria-hidden="true" class="close" data-dismiss="alert" type="button">&times;</button><span id="vrAddrLabel"></span>
-        </div>
-        <div class="alert alert-danger fade in" id="vrError">
-            <button aria-hidden="true" class="close" data-dismiss="alert" type="button">&times;</button><span id="vrAddrLabel"></span>
-        </div>
-        <div class="alert alert-warning fade in" id="vrWarning">
-            <button aria-hidden="true" class="close" data-dismiss="alert" type="button">&times;</button><span id="vrAddrLabel"></span>
-        </div>
-    </div>
     <div class="container">
         <div class="row content">
             <div class="col-md-12">
@@ -73,12 +62,12 @@
                                             <h3 class="panel-title">Options</h3>
                                         </div>
                                         <div class="panel-body">
-                                            <form action="" name="keygen" id="keygen" method="post">
+                                            <form name="keygen" id="keygen" autocomplete="off">
                                                 <div class="form-group">
                                                     <label class="sr-only" for="name">Your Name</label>
                                                     <div class="input-group">
                                                         <div class="input-group-addon"><span class="glyphicon glyphicon-user" aria-hidden="true"></span></div>
-                                                        <input class="form-control" name="name" placeholder="Your Name" id="name" title="" required="" data-original-title="Enter your name" data-cip-id="name" type="text">
+                                                        <input class="form-control" name="name" placeholder="Your Name" id="name" title="Enter your name" required type="text">
                                                         <div class="input-group-addon">Required</div>
                                                     </div>
                                                 </div>
@@ -87,17 +76,17 @@
                                                     <label class="sr-only" for="email">Email</label>
                                                     <div class="input-group">
                                                         <div class="input-group-addon"><span class="glyphicon glyphicon-envelope" aria-hidden="true"></span></div>
-                                                        <input class="form-control" name="email" placeholder="you@domain.com" id="email" title="" required="" data-original-title="Enter a valid email address" data-cip-id="email" type="email">
+                                                        <input class="form-control" name="email" placeholder="you@domain.com" id="email" title="Enter a valid email address" required type="email">
                                                         <div class="input-group-addon">Required</div>
                                                     </div>
-                                                    <span id="helpBlock" class="help-block"><a href="#" data-toggle="popover" title="" data-content="Your email address will be included as public information in your public PGP key, so your public key can be easily imported by third-party PGP software. If you do not supply your email address, your PGP decryption software may be unable to link your email address to your public PGP key, and therefore unable to automatically encrypt/decrypt email messages. As a result, you will have to manually decrypt messages each time you receive a PGP-encrypted message." data-original-title="Email address">Email address: Why it is required?</a></span>
+                                                    <span class="help-block"><a href="#" data-toggle="popover" title="" data-content="Your email address will be included as public information in your public PGP key, so your public key can be easily imported by third-party PGP software. If you do not supply your email address, your PGP decryption software may be unable to link your email address to your public PGP key, and therefore unable to automatically encrypt/decrypt email messages. As a result, you will have to manually decrypt messages each time you receive a PGP-encrypted message." data-original-title="Email address">Email address: Why it is required?</a></span>
                                                 </div>
 
                                                 <div class="form-group">
                                                     <label class="sr-only" for="comments">Optional Comment</label>
                                                     <div class="input-group">
                                                         <div class="input-group-addon"><span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span></div>
-                                                        <input class="form-control" name="comments" placeholder="Optional comments" id="comments" title="" data-original-title="Enter any optional comment" data-cip-id="comments" type="text">
+                                                        <input class="form-control" name="comments" placeholder="Optional comments" id="comments" title="Enter any optional comment" type="text">
                                                     </div>
                                                 </div>
 
@@ -105,10 +94,10 @@
                                                     <label class="sr-only" for="algorithm">Algorithm</label>
                                                     <div class="input-group">
                                                         <div class="input-group-addon"><span class="glyphicon glyphicon-cog" aria-hidden="true"></span></div>
-                                                        <select class="form-control" name="algorithm" id="algorithm" title="" required="" data-original-title="Choose an encryption algorithm" data-cip-id="cIPJQ342845639">
+                                                        <select class="form-control" name="algorithm" id="algorithm" title="Choose an encryption algorithm" required>
                                                             <option value="" disabled="disabled" selected="selected" class="disabled">Select algorithm...</option>
                                                             <option value="rsa">RSA (Recommended)</option>
-                                                            <option value="ecc">ECC (Elliptic Curve Cryptography)</option>
+                                                            <option value="ecc">ECC (Curve25519)</option>
                                                         </select>
                                                         <div class="input-group-addon">Required</div>
                                                     </div>
@@ -118,7 +107,7 @@
                                                     <label class="sr-only" for="bitlength">Bit Length</label>
                                                     <div class="input-group">
                                                         <div class="input-group-addon"><span class="glyphicon glyphicon-signal" aria-hidden="true"></span></div>
-                                                        <select class="form-control" name="bitlength" id="bitlength" title="" required="" disabled="disabled" data-original-title="Select a key size" data-cip-id="cIPJQ342845640">
+                                                        <select class="form-control" name="bitlength" id="bitlength" title="Select a key size" required disabled>
                                                             <option value="" class="disabled" selected="selected">Select key size...</option>
                                                         </select>
                                                         <div class="input-group-addon">Required</div>
@@ -129,7 +118,7 @@
                                                     <label class="sr-only" for="expire">Expires</label>
                                                     <div class="input-group">
                                                         <div class="input-group-addon"><span class="glyphicon glyphicon-hourglass" aria-hidden="true"></span></div>
-                                                        <select name="expire" id="expire" class="form-control" title="" required="" data-original-title="Expiration of your subkeys" data-cip-id="cIPJQ342845641">
+                                                        <select name="expire" id="expire" class="form-control" title="When your key expires. You can extend it later with your private key, for example in GnuPG." required>
                                                             <option value="" disabled="disabled" selected="selected" class="disabled">Select expiry duration...</option>
                                                             <option value="0">Never</option>
                                                             <option value="1">1 year</option>
@@ -145,14 +134,25 @@
                                                     <label class="sr-only" for="passphrase">Passphrase</label>
                                                     <div class="input-group">
                                                         <div class="input-group-addon"><span class="glyphicon glyphicon-text-background" aria-hidden="true"></span></div>
-                                                        <input class="form-control" name="passphrase" placeholder="Passphrase" id="passphrase" pattern=".{5,}" title="" required="" data-original-title="Enter a passphrase; at least 5 characters" data-cip-id="passphrase" type="password">
+                                                        <input class="form-control" name="passphrase" placeholder="Passphrase" id="passphrase" minlength="8" title="Enter a passphrase of at least 8 characters" required type="password" autocomplete="new-password">
                                                         <div class="input-group-addon">Required</div>
                                                     </div>
-                                                    <span id="helpBlock" class="help-block"><a href="#" data-toggle="popover" title="" data-content="Passphrase is a like a password to protect your private PGP key. This password offers an extra layer of protection in case someone manage to steal your public PGP key. Please pick a password you will remember, because if you forget this password, there is no way to recover your password and no way for you to decrypt PGP messages sent to you!" data-original-title="Passphrase">Passphrase: What is this?</a></span>
                                                 </div>
 
+                                                <div class="form-group">
+                                                    <label class="sr-only" for="passphrase_confirm">Confirm Passphrase</label>
+                                                    <div class="input-group">
+                                                        <div class="input-group-addon"><span class="glyphicon glyphicon-text-background" aria-hidden="true"></span></div>
+                                                        <input class="form-control" name="passphrase_confirm" placeholder="Type the passphrase again" id="passphrase_confirm" title="Type the same passphrase again, to catch typos" required type="password" autocomplete="new-password">
+                                                        <div class="input-group-addon">Required</div>
+                                                    </div>
+                                                    <span class="help-block"><a href="#" data-toggle="popover" title="" data-content="A passphrase is like a password that protects your private PGP key. It is an extra layer of protection in case someone manages to steal your private key file. Please pick a passphrase you will remember, because if you forget it, there is no way to recover it and no way for you to decrypt PGP messages sent to you!" data-original-title="Passphrase">Passphrase: What is this?</a></span>
+                                                </div>
+
+                                                <div id="keygen_alert"></div>
+
                                                 <input value="Generate keys" id="generate_keys_btn" class="btn btn-primary btn-lg btn-block send" name="send" type="submit">
-                                                <a href="/" id="start_again_btn" class="btn btn-link btn-block hide">Click here to regenerate another pair of key</a>
+                                                <a href="" id="start_again_btn" class="btn btn-link btn-block hide">Click here to generate another key pair</a>
                                             </form>
                                         </div>
                                     </div>
@@ -160,16 +160,14 @@
                                 </div>
                                 <div class="col-md-7">
 
-                                    <input name="key_short_id" id="key_short_id" value="" type="hidden">
-                                    <input name="btn_update_ts" id="btn_update_ts" value="0" type="hidden">
-
                                     <div class="panel panel-default">
                                         <div class="panel-heading">
                                             <h3 class="panel-title">Public Key</h3>
                                         </div>
                                         <div class="panel-body">
-                                            <textarea class="form-control message" rows="7" name="pubkey" placeholder="Your public key will be generated here." id="pubkey" readonly="readonly"></textarea>
-                                            <span id="helpBlock" class="help-block"><a href="#download_pub_key" class="btn btn-danger download disabled" title="This button will be enabled after you generate your key pair." name="download_pub_key" id="download_pub_key"><span class="glyphicon glyphicon-save" aria-hidden="true"></span> Download public key (.ASC file)</a> <a href="#" class="btn btn-link" data-toggle="popover" title="" data-content="You can put this key on your website or at the bottom signature of your email messages. Anyone wishing to contact you in private will have your public PGP key to send you encrypted messages. This file contain the key in text format and can be opened as text." data-original-title="Public key">Learn More</a>
+                                            <textarea class="form-control message" rows="7" name="pubkey" placeholder="Your public key will be generated here." id="pubkey" readonly spellcheck="false" autocomplete="off"></textarea>
+                                            <p id="key_fingerprint_row" class="hidden"><strong>Fingerprint:</strong> <code id="key_fingerprint" class="fingerprint"></code></p>
+                                            <span class="help-block"><button type="button" class="btn btn-danger download" title="This button will be enabled after you generate your key pair." id="download_pub_key" disabled><span class="glyphicon glyphicon-save" aria-hidden="true"></span> Download public key (.ASC file)</button> <a href="#" class="btn btn-link" data-toggle="popover" title="" data-content="You can put this key on your website or at the bottom signature of your email messages. Anyone wishing to contact you in private will have your public PGP key to send you encrypted messages. This file contains the key in text format and can be opened as text." data-original-title="Public key">Learn More</a>
                                             </span>
                                         </div>
                                     </div>
@@ -179,8 +177,10 @@
                                             <h3 class="panel-title">Private Key</h3>
                                         </div>
                                         <div class="panel-body">
-                                            <textarea class="form-control message" rows="7" name="privkey" placeholder="Your private key will be generated here." id="privkey" readonly="readonly"></textarea>
-                                            <span id="helpBlock" class="help-block"><a href="#download_priv_key" class="btn btn-danger download disabled" title="This button will be enabled after you generate your key pair." name="download_priv_key" id="download_priv_key"><span class="glyphicon glyphicon-save" aria-hidden="true"></span> Download private key (.ASC file)</a> <a href="#" class="btn btn-link" data-toggle="popover" title="" data-content="Save your private PGP key in a file on your computer and keep it as confidential as possible. You will need it to decrypt PGP messages sent to you using your public PGP key. This file contain the key in text format and can be opened as text." data-original-title="Private key">Learn More</a>
+                                            <textarea class="form-control message" rows="7" name="privkey" placeholder="Your private key will be generated here." id="privkey" readonly spellcheck="false" autocomplete="off"></textarea>
+                                            <span class="help-block"><button type="button" class="btn btn-danger download" title="This button will be enabled after you generate your key pair." id="download_priv_key" disabled><span class="glyphicon glyphicon-save" aria-hidden="true"></span> Download private key (.ASC file)</button> <a href="#" class="btn btn-link" data-toggle="popover" title="" data-content="Save your private PGP key in a file on your computer and keep it as confidential as possible. You will need it to decrypt PGP messages sent to you using your public PGP key. This file contains the key in text format and can be opened as text." data-original-title="Private key">Learn More</a>
+                                            </span>
+                                            <span class="help-block"><button type="button" class="btn btn-default download" title="This button will be enabled after you generate your key pair." id="download_rev_cert" disabled><span class="glyphicon glyphicon-save" aria-hidden="true"></span> Download revocation certificate</button> <a href="#" class="btn btn-link" data-toggle="popover" title="" data-content="A revocation certificate tells everyone to stop using your key. Keep it somewhere safe and separate from your private key. If you ever lose your private key, forget your passphrase, or your key is stolen, publishing this certificate is how you cancel the key." data-original-title="Revocation certificate">Learn More</a>
                                             </span>
                                         </div>
                                     </div>
@@ -199,22 +199,24 @@
                                             <h3 class="panel-title">Your Private Key</h3>
                                         </div>
                                         <div class="panel-body">
-                                            <textarea class="form-control message" id="sign-private-key" rows="7" placeholder="Paste your private key here (ECC or RSA key)." title="ECC and RSA algorithms working both for sign and verify. You can use ECC keys here."></textarea>
-                                            <input type='file' onchange='openFile(event, "sign-private-key")'>
+                                            <textarea class="form-control message" id="sign-private-key" rows="7" placeholder="Paste your private key here (ECC or RSA key)." title="Needed to Sign and Decrypt. Optional for Encrypt: if given, the message is also signed." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                                            <input type="file" class="file-loader" data-target="sign-private-key" data-kind="private-key" aria-label="Load private key from a file">
                                             <br>
                                             <div class="input-group">
                                                 <div class="input-group-addon"><span class="glyphicon glyphicon-text-background" aria-hidden="true"></span></div>
-                                                <input class="form-control" name="sign-passphrase" placeholder="Passphrase for private key" id="sign-passphrase" pattern=".{5,}" title="Enter your private key passphrase" type="password">
+                                                <input class="form-control" name="sign-passphrase" placeholder="Passphrase for private key" id="sign-passphrase" title="Enter your private key passphrase (leave empty if your key has none)" type="password" autocomplete="off">
                                             </div>
+                                            <span class="help-block">Needed to <strong>Sign</strong> and <strong>Decrypt</strong>. Optional for <strong>Encrypt</strong>: if you add it, the message is also signed.</span>
                                         </div>
                                     </div>
                                     <div class="panel panel-default">
                                         <div class="panel-heading">
-                                            <h3 class="panel-title">Signer's Public Key</h3>
+                                            <h3 class="panel-title">Other Person's Public Key</h3>
                                         </div>
-                                        <div class="panel-body" title="Signed using private key and verified using public key.">
-                                            <textarea class="form-control message" id="Signer-public-key" rows="7" placeholder="Paste signer&#39;s public key here."></textarea>
-                                            <input type='file' onchange='openFile(event, "Signer-public-key")'><br>
+                                        <div class="panel-body">
+                                            <textarea class="form-control message" id="Signer-public-key" rows="7" placeholder="Paste the other person&#39;s public key here." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+                                            <input type="file" class="file-loader" data-target="Signer-public-key" data-kind="public-key" aria-label="Load public key from a file">
+                                            <span class="help-block">The <strong>recipient's</strong> key when you Encrypt. The <strong>sender's</strong> key when you Verify or Decrypt (optional for Decrypt). You can paste several keys to encrypt for more than one person.</span>
                                         </div>
                                     </div>
                                 </div>
@@ -225,28 +227,26 @@
                                             <h3 class="panel-title">Input Message</h3>
                                         </div>
                                         <div class="panel-body">
-                                            <textarea class="form-control message" rows="7" id="sign-plain-text" placeholder="Write your message here."></textarea>
-                                            <input id="sign_src" type='file' onchange='openFile(event, "sign-plain-text")'><br>
+                                            <textarea class="form-control message" rows="7" id="sign-plain-text" placeholder="Write your message here, or paste a PGP message to verify or decrypt." spellcheck="false" autocomplete="off"></textarea>
+                                            <input id="sign_src" type="file" class="file-loader" data-target="sign-plain-text" data-kind="message" aria-label="Load message from a file">
                                         </div>
                                     </div>
 
-                                    <button class="btn btn-primary" id="sign-button">Sign</button>
-                                    <button class="btn btn-primary" id="verify-signature">Verify</button>
-                                    <button class="btn btn-primary" id="signencrypt-button">Encrypt</button>
-                                    <button class="btn btn-primary" id="decryption-button">Decrypt</button>
-                                    <br>
-                                    <br>
+                                    <div id="operation-buttons">
+                                        <button type="button" class="btn btn-primary" id="sign-button">Sign</button>
+                                        <button type="button" class="btn btn-primary" id="verify-signature">Verify</button>
+                                        <button type="button" class="btn btn-primary" id="signencrypt-button">Encrypt</button>
+                                        <button type="button" class="btn btn-primary" id="decryption-button">Decrypt</button>
+                                    </div>
                                     <div class="panel panel-default">
                                         <div class="panel-heading">
                                             <h3 class="panel-title">Output Message</h3>
                                         </div>
                                         <div id="vrAlert_signed"></div>
                                         <div class="panel-body">
-                                            <textarea class="form-control message" rows="7" id="signed-text" placeholder="Here you'll see the output message." readonly="readonly"></textarea>
+                                            <textarea class="form-control message" rows="7" id="signed-text" placeholder="Here you'll see the output message." readonly spellcheck="false" autocomplete="off"></textarea>
                                             <br>
-                                            <a id="download-signed-text" style="display:none;" href="javascript:void(0);" title="Download signed text.">
-                                                <button class="btn btn-secondary">Download message</button>
-                                            </a>
+                                            <button type="button" class="btn btn-default hidden" id="download-output"><span class="glyphicon glyphicon-save" aria-hidden="true"></span> Download output</button>
                                         </div>
                                     </div>
                                 </div>
@@ -268,8 +268,9 @@
                                         <div class="panel-body">
                                             Yes. All key generation happens entirely in your web browser using client-side JavaScript. Your keys are
                                             generated locally on your device and never transmitted to any server. The private key never leaves your
-                                            computer, and this website has no way to access or store your key material. For maximum security, you can
-                                            disconnect from the internet before generating keys, or download this page and run it locally.
+                                            computer, and this website has no way to access or store your key material. The page's Content Security
+                                            Policy also blocks its scripts from connecting to any server. For maximum security, you can disconnect from
+                                            the internet before generating keys, or download this page and run it locally.
                                         </div>
                                     </div>
                                 </div>
@@ -283,14 +284,14 @@
                                     </div>
                                     <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
                                         <div class="panel-body">
-                                            This tool generates OpenPGP-compliant key pairs with automatic subkey generation. Each key pair includes:
+                                            This tool generates standard OpenPGP key pairs. Each key pair includes:
                                             <ul>
-                                                <li><strong>Primary key:</strong> Used for certification (never expires by default)</li>
+                                                <li><strong>Primary key:</strong> Used for certification and for creating digital signatures</li>
                                                 <li><strong>Encryption subkey:</strong> For encrypting and decrypting messages</li>
-                                                <li><strong>Signing subkey:</strong> For creating digital signatures</li>
                                             </ul>
-                                            All keys require a passphrase for additional security. The subkeys inherit the bit length you specify
-                                            for the primary key, and you can set custom expiration dates for subkeys using the 'Expires' option.
+                                            Your private key is always protected with your passphrase. For RSA, the subkey has the same bit length
+                                            as the primary key. The 'Expires' option sets when the whole key (primary key and subkey) expires. You can
+                                            extend the expiry date later with your private key, for example in GnuPG.
                                         </div>
                                     </div>
                                 </div>
@@ -308,10 +309,11 @@
                                             PGP software. Recommended key sizes are 2048 bits (minimum) or 4096 bits (recommended for long-term security).
                                             <br><br>
                                             <strong>ECC (Elliptic Curve Cryptography):</strong> A modern alternative that provides equivalent security
-                                            with smaller key sizes. For example, a 256-bit ECC key offers comparable security to a 3072-bit RSA key,
-                                            resulting in smaller keys and faster operations. However, ECC support varies across PGP applications, so
-                                            only use ECC if you're certain your recipients' software supports it. Learn more at
-                                            <a href="https://tools.ietf.org/html/rfc6637" target="_blank">RFC 6637</a>.
+                                            with smaller key sizes. This tool uses Curve25519, which offers security comparable to a 3072-bit RSA key,
+                                            resulting in much smaller keys and faster operations. It has been GnuPG's default key type since version 2.3
+                                            and works with almost all current PGP software, but some very old software may not support it. Learn more in
+                                            <a href="https://www.rfc-editor.org/rfc/rfc9580" target="_blank" rel="noopener noreferrer">RFC 9580</a>,
+                                            the current OpenPGP standard.
                                         </div>
                                     </div>
                                 </div>
@@ -332,8 +334,10 @@
                                                 <li>Never share your private key with anyone</li>
                                                 <li>Never email or upload it to cloud storage unencrypted</li>
                                                 <li>Remember your passphrase - if lost, you cannot decrypt messages sent to you</li>
+                                                <li>Keep your revocation certificate somewhere safe and separate from your private key</li>
                                             </ul>
-                                            If your private key is ever compromised, revoke it immediately and generate new keys.
+                                            If your private key is ever compromised or lost, publish your revocation certificate (or revoke the key in
+                                            your PGP software) and generate new keys.
                                         </div>
                                     </div>
                                 </div>
@@ -373,9 +377,9 @@
                                             Yes. This tool generates standard OpenPGP-compliant keys that work with all PGP-compatible software, including:
                                             <ul>
                                                 <li>GPG (GNU Privacy Guard) command-line tools</li>
-                                                <li>Email clients like Thunderbird with Enigmail</li>
+                                                <li>Email clients like Thunderbird (which has built-in OpenPGP support)</li>
                                                 <li>Gpg4win (Windows), GPG Suite (macOS)</li>
-                                                <li>ProtonMail and other encrypted email services</li>
+                                                <li>Proton Mail and other encrypted email services</li>
                                                 <li>Password managers and other PGP-enabled applications</li>
                                             </ul>
                                             Simply import the downloaded .ASC key files into your preferred PGP application.
@@ -395,7 +399,7 @@
                                 directories, and whole disk partitions to increase the security of communications.
                                 It was created by Phil Zimmermann in 1991. PGP and similar software follow the
                                 OpenPGP standard (RFC 4880) for encrypting and decrypting data.
-                                <em>Source: <a href="https://en.wikipedia.org/wiki/Pretty_Good_Privacy" target="_blank">Wikipedia</a></em>
+                                <em>Source: <a href="https://en.wikipedia.org/wiki/Pretty_Good_Privacy" target="_blank" rel="noopener noreferrer">Wikipedia</a></em>
                             </blockquote>
 
                             <h3>About This Tool</h3>
@@ -420,18 +424,20 @@
                                 This application is built using modern open-source technologies:
                             </p>
                             <ul>
-                                <li><strong><a href="https://openpgpjs.org/" target="_blank">OpenPGP.js</a></strong> (v5.10.2) - A JavaScript implementation of the OpenPGP protocol for encryption and key management</li>
-                                <li><strong><a href="https://github.com/eligrey/FileSaver.js/" target="_blank">FileSaver.js</a></strong> - Client-side file saving by <a href="https://github.com/eligrey" target="_blank">Eli Grey</a></li>
-                                <li><strong><a href="https://getbootstrap.com/" target="_blank">Bootstrap</a></strong> - Responsive UI framework</li>
-                                <li><strong><a href="https://jquery.com/" target="_blank">jQuery</a></strong> - JavaScript library for DOM manipulation</li>
+                                <li><strong><a href="https://openpgpjs.org/" target="_blank" rel="noopener noreferrer">OpenPGP.js</a></strong> (v6.3.3) - A JavaScript implementation of the OpenPGP protocol for encryption and key management</li>
+                                <li><strong><a href="https://getbootstrap.com/" target="_blank" rel="noopener noreferrer">Bootstrap</a></strong> (v3.4.1) - Responsive UI framework</li>
+                                <li><strong><a href="https://jquery.com/" target="_blank" rel="noopener noreferrer">jQuery</a></strong> (v3.8.0) - JavaScript library for DOM manipulation</li>
                             </ul>
+                            <p>
+                                All of these are stored alongside the page, so it loads nothing from other websites and works offline.
+                            </p>
 
                             <h4>Open Source</h4>
                             <p>
                                 PGP Suite is open source software released under the <strong>MIT License</strong>. The source code is available on
-                                <a href="https://github.com/heiswayi/pgp" target="_blank">GitHub</a>. This project builds upon excellent work from the
-                                community, including contributions from <a href="https://github.com/ramuta/pgp" target="_blank">Ramuta</a> and
-                                <a href="https://github.com/TheChiefMeat/pgp" target="_blank">TheChiefMeat</a>.
+                                <a href="https://github.com/heiswayi/pgp" target="_blank" rel="noopener noreferrer">GitHub</a>. This project builds upon excellent work from the
+                                community, including contributions from <a href="https://github.com/ramuta/pgp" target="_blank" rel="noopener noreferrer">Ramuta</a> and
+                                <a href="https://github.com/TheChiefMeat/pgp" target="_blank" rel="noopener noreferrer">TheChiefMeat</a>.
                             </p>
                             <p>
                                 Contributions, bug reports, and feature requests are welcome. If you find this tool useful, please consider
@@ -447,10 +453,11 @@
                                 <li>Does not use analytics or tracking scripts</li>
                                 <li>Does not require registration or personal information</li>
                                 <li>Runs entirely client-side in your browser</li>
+                                <li>Uses a Content Security Policy that blocks the page's scripts from connecting to any server</li>
                             </ul>
                             <p>
                                 For maximum security, you can save this page locally and use it offline, or audit the
-                                <a href="https://github.com/heiswayi/pgp" target="_blank">source code</a> yourself.
+                                <a href="https://github.com/heiswayi/pgp" target="_blank" rel="noopener noreferrer">source code</a> yourself.
                             </p>
                         </div>
 
@@ -464,16 +471,6 @@
 
 
 
-    <div class="kphc cip-genpw-icon cip-icon-key-big" style="z-index: 3; top: 579.2px; left: 672.317px;"></div>
-    <div id="kphc-pw-dialog" class="kphc">
-        <div style="display: none;" tabindex="-1" role="dialog" class="ui-dialog ui-corner-all ui-widget ui-widget-content ui-front ui-draggable" aria-describedby="cip-genpw-dialog" aria-labelledby="ui-id-1">
-            <div class="ui-dialog-titlebar ui-corner-all ui-widget-header ui-helper-clearfix ui-draggable-handle"><span id="ui-id-1" class="ui-dialog-title">Password Generator</span><button type="button" class="ui-button ui-corner-all ui-widget ui-button-icon-only ui-dialog-titlebar-close" title="×"><span class="ui-button-icon ui-icon ui-icon-closethick"></span><span class="ui-button-icon-space"> </span>×</button></div>
-            <div id="cip-genpw-dialog" class="ui-dialog-content ui-widget-content">
-                <div class="cip-genpw-clearfix"><button id="cip-genpw-btn-generate" class="b2c-btn b2c-btn-primary b2c-btn-small" style="float: left;">Generate</button><button id="cip-genpw-btn-clipboard" class="b2c-btn b2c-btn-small" style="float: right;">Copy to clipboard</button></div>
-                <div class="b2c-input-append cip-genpw-password-frame"><input id="cip-genpw-textfield-password" class="cip-genpw-textfield" type="text"><span class="b2c-add-on" id="cip-genpw-quality">123 Bits</span></div><label class="cip-genpw-label"><input id="cip-genpw-checkbox-next-field" class="cip-genpw-checkbox" type="checkbox"> also fill in the next password-field</label><button id="cip-genpw-btn-fillin" class="b2c-btn b2c-btn-small">Fill in &amp; copy to clipboard</button>
-            </div>
-        </div>
-    </div>
 </body>
 
 </html>
